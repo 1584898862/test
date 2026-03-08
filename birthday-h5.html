@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>纯祎，生日快乐！🎂</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+    
+    /* 开场遮罩 */
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.9);
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 1s ease;
+    }
+    
+    .overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    
+    .overlay-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 20px 50px;
+      font-size: 20px;
+      border-radius: 50px;
+      cursor: pointer;
+      animation: pulse 1.5s ease infinite;
+      box-shadow: 0 10px 40px rgba(102, 126, 234, 0.5);
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    
+    .overlay-text {
+      color: white;
+      font-size: 24px;
+      margin-bottom: 30px;
+      animation: fadeInUp 1s ease;
+    }
+    
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* 主容器 */
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 20px;
+      position: relative;
+      z-index: 10;
+    }
+    
+    /* 卡片 */
+    .card {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      padding: 30px 25px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      margin-bottom: 20px;
+      transform: translateY(50px);
+      opacity: 0;
+      transition: all 0.6s ease;
+    }
+    
+    .card.visible {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    
+    /* 蛋糕动画 */
+    .cake-container {
+      position: relative;
+      width: 150px;
+      height: 150px;
+      margin: 0 auto 20px;
+    }
+    
+    .cake {
+      font-size: 100px;
+      display: block;
+      animation: cakeBounce 1s ease infinite;
+    }
+    
+    @keyframes cakeBounce {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.1) rotate(-5deg); }
+      75% { transform: scale(1.1) rotate(5deg); }
+    }
+    
+    .candles {
+      position: absolute;
+      top: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+    }
+    
+    .candle {
+      width: 8px;
+      height: 25px;
+      background: linear-gradient(to bottom, #ff6b6b, #ee5a5a);
+      border-radius: 4px;
+      animation: flicker 0.5s ease infinite alternate;
+    }
+    
+    .candle:nth-child(2) { animation-delay: 0.1s; }
+    .candle:nth-child(3) { animation-delay: 0.2s; }
+    
+    @keyframes flicker {
+      from { opacity: 0.8; transform: scaleY(1); }
+      to { opacity: 1; transform: scaleY(1.1); }
+    }
+    
+    /* 标题 */
+    h1 {
+      color: #764ba2;
+      font-size: 28px;
+      text-align: center;
+      margin-bottom: 15px;
+      animation: glow 2s ease-in-out infinite;
+    }
+    
+    @keyframes glow {
+      0%, 100% { text-shadow: 0 0 10px #667eea; }
+      50% { text-shadow: 0 0 20px #667eea, 0 0 30px #764ba2; }
+    }
+    
+    /* 消息 */
+    .message {
+      color: #333;
+      font-size: 16px;
+      line-height: 1.8;
+      text-align: center;
+      margin: 15px 0;
+    }
+    
+    /* 愿望列表 */
+    .wishes {
+      list-style: none;
+      margin: 20px 0;
+    }
+    
+    .wishes li {
+      padding: 12px 15px;
+      margin: 10px 0;
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+      border-radius: 10px;
+      color: #667eea;
+      font-size: 15px;
+      transform: translateX(-30px);
+      opacity: 0;
+      transition: all 0.5s ease;
+      cursor: pointer;
+    }
+    
+    .wishes li:hover {
+      transform: translateX(10px) scale(1.02);
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+    }
+    
+    .wishes li.visible {
+      transform: translateX(0);
+      opacity: 1;
+    }
+    
+    /* 按钮 */
+    .btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 15px 40px;
+      font-size: 18px;
+      border-radius: 50px;
+      cursor: pointer;
+      margin: 10px;
+      transition: all 0.3s;
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+      display: inline-block;
+    }
+    
+    .btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+    }
+    
+    .btn:active {
+      transform: scale(0.98);
+    }
+    
+    /* 相册 */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 20px 0;
+    }
+    
+    .photo {
+      aspect-ratio: 1;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      cursor: pointer;
+      transition: transform 0.3s;
+      overflow: hidden;
+    }
+    
+    .photo:hover {
+      transform: scale(1.1) rotate(5deg);
+      z-index: 5;
+    }
+    
+    /* 音乐控制 */
+    .music-control {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      width: 50px;
+      height: 50px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      cursor: pointer;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+      z-index: 100;
+      transition: transform 0.3s;
+    }
+    
+    .music-control:hover {
+      transform: scale(1.1);
+    }
+    
+    .music-control.playing {
+      animation: rotate 3s linear infinite;
+    }
+    
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    
+    /* 彩带 */
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      animation: fall linear forwards;
+      z-index: 1;
+    }
+    
+    @keyframes fall {
+      to {
+        transform: translateY(100vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+    
+    /* 爱心 */
+    .heart {
+      color: #ff6b6b;
+      font-size: 24px;
+      animation: heartbeat 1.5s ease infinite;
+      display: inline-block;
+    }
+    
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      10%, 30% { transform: scale(0.9); }
+      20%, 40% { transform: scale(1.1); }
+    }
+    
+    /* 签名 */
+    .signature {
+      text-align: center;
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 1px solid #eee;
+      color: #999;
+      font-size: 14px;
+    }
+    
+    .date {
+      color: #667eea;
+      font-weight: bold;
+      margin-top: 5px;
+    }
+    
+    /* 倒计时 */
+    .countdown {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin: 20px 0;
+    }
+    
+    .countdown-item {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      padding: 15px;
+      border-radius: 10px;
+      min-width: 70px;
+      text-align: center;
+    }
+    
+    .countdown-number {
+      font-size: 24px;
+      font-weight: bold;
+      display: block;
+    }
+    
+    .countdown-label {
+      font-size: 12px;
+      opacity: 0.8;
+    }
+    
+    /* 烟花 */
+    .firework {
+      position: fixed;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      animation: explode 1s ease forwards;
+      z-index: 5;
+    }
+    
+    @keyframes explode {
+      0% {
+        transform: scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(20);
+        opacity: 0;
+      }
+    }
+    
+    /* 滑动提示 */
+    .swipe-hint {
+      text-align: center;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 14px;
+      margin-top: 20px;
+      animation: bounce 2s ease infinite;
+    }
+    
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    /* 隐藏类 */
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- 开场遮罩 -->
+  <div class="overlay" id="overlay">
+    <div class="overlay-text">🎁 有一份生日祝福待接收</div>
+    <button class="overlay-btn" onclick="startCelebration()">✨ 打开祝福</button>
+  </div>
+  
+  <!-- 音乐控制 -->
+  <div class="music-control" id="musicBtn" onclick="toggleMusic()">🎵</div>
+  
+  <div class="container">
+    <!-- 卡片 1: 生日蛋糕 -->
+    <div class="card" id="card1">
+      <div class="cake-container">
+        <span class="cake">🎂</span>
+        <div class="candles">
+          <div class="candle"></div>
+          <div class="candle"></div>
+          <div class="candle"></div>
+        </div>
+      </div>
+      <h1>纯祎，生日快乐！</h1>
+      <div class="message">
+        <p>🎉 今天是属于你的特别日子</p>
+        <p>✨ 愿这一岁，比过去更加闪耀</p>
+      </div>
+    </div>
+    
+    <!-- 卡片 2: 倒计时 -->
+    <div class="card" id="card2">
+      <h2 style="text-align: center; color: #764ba2; margin-bottom: 15px;">🎂 生日倒计时</h2>
+      <div class="countdown">
+        <div class="countdown-item">
+          <span class="countdown-number" id="hours">00</span>
+          <span class="countdown-label">小时</span>
+        </div>
+        <div class="countdown-item">
+          <span class="countdown-number" id="minutes">00</span>
+          <span class="countdown-label">分钟</span>
+        </div>
+        <div class="countdown-item">
+          <span class="countdown-number" id="seconds">00</span>
+          <span class="countdown-label">秒</span>
+        </div>
+      </div>
+      <p style="text-align: center; color: #999; font-size: 14px;">距离明天结束还有</p>
+    </div>
+    
+    <!-- 卡片 3: 愿望清单 -->
+    <div class="card" id="card3">
+      <h2 style="text-align: center; color: #764ba2; margin-bottom: 15px;">🌟 生日愿望</h2>
+      <ul class="wishes" id="wishesList">
+        <li onclick="wishReveal(this)">🌸 愿你每天都笑得像今天一样灿烂</li>
+        <li onclick="wishReveal(this)">💫 愿所有美好都如期而至</li>
+        <li onclick="wishReveal(this)">🎁 愿新一岁的惊喜比烦恼多</li>
+        <li onclick="wishReveal(this)">❤️ 愿有人陪你立黄昏，有人问你粥可温</li>
+        <li onclick="wishReveal(this)">🍀 愿心想事成，万事胜意</li>
+      </ul>
+      <p style="text-align: center; color: #999; font-size: 13px; margin-top: 15px;">💡 点击每个愿望解锁惊喜</p>
+    </div>
+    
+    <!-- 卡片 4: 相册 -->
+    <div class="card" id="card4">
+      <h2 style="text-align: center; color: #764ba2; margin-bottom: 15px;">📸 美好回忆</h2>
+      <div class="gallery">
+        <div class="photo" onclick="photoEffect(this)">🎈</div>
+        <div class="photo" onclick="photoEffect(this)">🎁</div>
+        <div class="photo" onclick="photoEffect(this)">🌸</div>
+        <div class="photo" onclick="photoEffect(this)">✨</div>
+        <div class="photo" onclick="photoEffect(this)">🎂</div>
+        <div class="photo" onclick="photoEffect(this)">💝</div>
+      </div>
+      <p style="text-align: center; color: #999; font-size: 13px;">💡 点击照片有惊喜哦</p>
+    </div>
+    
+    <!-- 卡片 5: 互动按钮 -->
+    <div class="card" id="card5">
+      <h2 style="text-align: center; color: #764ba2; margin-bottom: 15px;">🎊 庆祝时刻</h2>
+      <div style="text-align: center;">
+        <button class="btn" onclick="celebrate()">🎉 放烟花</button>
+        <button class="btn" onclick="sendBlessing()">💌 送祝福</button>
+      </div>
+      
+      <div class="signature">
+        <p>来自 <span class="heart">❤️</span> 小龙虾和小郭</p>
+        <p class="date">2026 年 3 月 8 日</p>
+      </div>
+    </div>
+    
+    <div class="swipe-hint">
+      ⬇️ 继续下滑查看更多祝福 ⬇️
+    </div>
+  </div>
+
+  <script>
+    // 音乐控制
+    let isMusicPlaying = false;
+    let audioContext = null;
+    
+    function toggleMusic() {
+      isMusicPlaying = !isMusicPlaying;
+      const btn = document.getElementById('musicBtn');
+      if (isMusicPlaying) {
+        btn.classList.add('playing');
+        playBirthdayMusic();
+      } else {
+        btn.classList.remove('playing');
+        if (audioContext) {
+          audioContext.close();
+          audioContext = null;
+        }
+      }
+    }
+    
+    function playBirthdayMusic() {
+      try {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const notes = [523.25, 587.33, 659.25, 523.25, 587.33, 659.25, 783.99, 659.25];
+        let time = audioContext.currentTime;
+        
+        notes.forEach((freq, i) => {
+          const oscillator = audioContext.createOscillator();
+          const gainNode = audioContext.createGain();
+          
+          oscillator.connect(gainNode);
+          gainNode.connect(audioContext.destination);
+          
+          oscillator.frequency.value = freq;
+          oscillator.type = 'sine';
+          
+          gainNode.gain.setValueAtTime(0.3, time + i * 0.3);
+          gainNode.gain.exponentialRampToValueAtTime(0.01, time + i * 0.3 + 0.25);
+          
+          oscillator.start(time + i * 0.3);
+          oscillator.stop(time + i * 0.3 + 0.25);
+        });
+        
+        setTimeout(() => {
+          if (isMusicPlaying) playBirthdayMusic();
+        }, notes.length * 300 + 100);
+      } catch (e) {
+        console.log('Audio not supported');
+      }
+    }
+    
+    // 开始庆祝
+    function startCelebration() {
+      document.getElementById('overlay').classList.add('hidden');
+      
+      // 依次显示卡片
+      setTimeout(() => document.getElementById('card1').classList.add('visible'), 300);
+      setTimeout(() => document.getElementById('card2').classList.add('visible'), 800);
+      setTimeout(() => document.getElementById('card3').classList.add('visible'), 1300);
+      setTimeout(() => document.getElementById('card4').classList.add('visible'), 1800);
+      setTimeout(() => document.getElementById('card5').classList.add('visible'), 2300);
+      
+      // 显示愿望
+      const wishes = document.querySelectorAll('.wishes li');
+      wishes.forEach((wish, i) => {
+        setTimeout(() => wish.classList.add('visible'), 2500 + i * 200);
+      });
+      
+      // 开始彩带
+      setInterval(() => {
+        if (Math.random() > 0.7) createConfetti();
+      }, 200);
+      
+      // 开始倒计时
+      startCountdown();
+      
+      // 播放音乐
+      toggleMusic();
+    }
+    
+    // 倒计时
+    function startCountdown() {
+      function update() {
+        const now = new Date();
+        const endOfDay = new Date(now);
+        endOfDay.setHours(23, 59, 59, 999);
+        
+        const diff = endOfDay - now;
+        const hours = Math.floor(diff / (1000 * 60 * 60));
+        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+        
+        document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+        document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+        document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+      }
+      
+      update();
+      setInterval(update, 1000);
+    }
+    
+    // 愿望解锁
+    function wishReveal(element) {
+      createFirework(
+        element.getBoundingClientRect().left + element.offsetWidth / 2,
+        element.getBoundingClientRect().top + element.offsetHeight / 2
+      );
+      
+      for (let i = 0; i < 10; i++) {
+        setTimeout(() => createConfetti(), i * 50);
+      }
+    }
+    
+    // 照片效果
+    function photoEffect(element) {
+      const emojis = ['🎉', '✨', '💖', '🌟', '🎊', '💫'];
+      const emoji = emojis[Math.floor(Math.random() * emojis.length)];
+      
+      element.textContent = emoji;
+      element.style.animation = 'none';
+      element.offsetHeight; // 触发重绘
+      element.style.animation = 'cakeBounce 0.5s ease';
+      
+      createFirework(
+        element.getBoundingClientRect().left + element.offsetWidth / 2,
+        element.getBoundingClientRect().top + element.offsetHeight / 2
+      );
+    }
+    
+    // 庆祝烟花
+    function celebrate() {
+      for (let i = 0; i < 100; i++) {
+        setTimeout(() => createConfetti(), i * 30);
+      }
+      
+      for (let i = 0; i < 5; i++) {
+        setTimeout(() => {
+          createFirework(
+            Math.random() * window.innerWidth,
+            Math.random() * window.innerHeight / 2
+          );
+        }, i * 300);
+      }
+      
+      setTimeout(() => {
+        alert('🎂 纯祎，生日快乐！\n\n愿你新的一岁：\n✨ 心想事成，万事胜意！\n💖 天天开心，岁岁平安！\n\n—— 来自小龙虾和小郭的祝福 ❤️');
+      }, 500);
+    }
+    
+    // 送祝福
+    function sendBlessing() {
+      const blessings = [
+        '🌸 生日快乐！愿你如花般美丽绽放',
+        '✨ 新的一岁，愿你闪闪发光',
+        '💫 愿所有美好都与你环环相扣',
+        '🎁 生日快乐！惊喜不断，幸福满满',
+        '❤️ 愿你被这个世界温柔以待'
+      ];
+      
+      const blessing = blessings[Math.floor(Math.random() * blessings.length)];
+      alert(blessing + '\n\n—— 小龙虾和小郭');
+      
+      for (let i = 0; i < 50; i++) {
+        setTimeout(() => createConfetti(), i * 50);
+      }
+    }
+    
+    // 彩带
+    function createConfetti() {
+      const confetti = document.createElement('div');
+      confetti.className = 'confetti';
+      confetti.style.left = Math.random() * 100 + 'vw';
+      confetti.style.background = `hsl(${Math.random() * 360}, 100%, 50%)`;
+      confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+      confetti.style.opacity = Math.random();
+      confetti.style.width = (Math.random() * 10 + 5) + 'px';
+      confetti.style.height = confetti.style.width;
+      confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+      document.body.appendChild(confetti);
+      
+      setTimeout(() => confetti.remove(), 4000);
+    }
+    
+    // 烟花
+    function createFirework(x, y) {
+      const colors = ['#ff6b6b', '#667eea', '#764ba2', '#feca57', '#ff9ff3', '#54a0ff'];
+      
+      for (let i = 0; i < 12; i++) {
+        const firework = document.createElement('div');
+        firework.className = 'firework';
+        firework.style.left = x + 'px';
+        firework.style.top = y + 'px';
+        firework.style.background = colors[Math.floor(Math.random() * colors.length)];
+        firework.style.animationDuration = (Math.random() * 0.5 + 0.5) + 's';
+        
+        const angle = (i / 12) * Math.PI * 2;
+        const velocity = Math.random() * 100 + 50;
+        const tx = Math.cos(angle) * velocity;
+        const ty = Math.sin(angle) * velocity;
+        
+        firework.style.transform = `translate(${tx}px, ${ty}px)`;
+        
+        document.body.appendChild(firework);
+        setTimeout(() => firework.remove(), 1000);
+      }
+    }
+    
+    // 滚动监听
+    window.addEventListener('scroll', () => {
+      const cards = document.querySelectorAll('.card');
+      cards.forEach(card => {
+        const rect = card.getBoundingClientRect();
+        if (rect.top < window.innerHeight * 0.8) {
+          card.classList.add('visible');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
